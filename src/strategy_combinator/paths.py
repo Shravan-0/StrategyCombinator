@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import BinaryIO, Iterator
 
 from .errors import MarketDataGuardError
@@ -16,6 +16,26 @@ _WRITE_MODES = set("wax+")
 def is_under_market_root(
     path: str | Path, market_root: Path = DEFAULT_MARKET_DATA_ROOT
 ) -> bool:
+    """Check containment using native or Windows path semantics."""
+    candidate_text = str(path)
+    root_text = str(market_root)
+
+    candidate_windows = PureWindowsPath(candidate_text)
+    root_windows = PureWindowsPath(root_text)
+
+    if candidate_windows.is_absolute() or root_windows.is_absolute():
+        # Do not mix Windows and POSIX absolute paths.
+        if not candidate_windows.is_absolute() or not root_windows.is_absolute():
+            return False
+
+        candidate_parts = tuple(part.casefold() for part in candidate_windows.parts)
+        root_parts = tuple(part.casefold() for part in root_windows.parts)
+
+        return (
+            len(candidate_parts) >= len(root_parts)
+            and candidate_parts[:len(root_parts)] == root_parts
+        )
+
     try:
         Path(path).expanduser().resolve().relative_to(
             Path(market_root).expanduser().resolve()
@@ -23,6 +43,7 @@ def is_under_market_root(
         return True
     except ValueError:
         return False
+
 
 
 def open_readonly(

@@ -121,12 +121,14 @@ def _convert_timeframe(
     if incomplete == "keep_flagged" and timeframe == "1m":
         incomplete = "drop"
 
+    # Enforce the read-only market-data boundary before any filesystem writes.
+    if is_under_market_root(target):
+        raise ConversionRefused(f"Refusing to write inside market-data root: {target}")
+
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_name(target.name + ".tmp")
     if tmp.exists():
         tmp.unlink()
-    if is_under_market_root(target):
-        raise ConversionRefused(f"Refusing to write inside market-data root: {target}")
 
     schema = _parquet_schema(include_complete=incomplete == "keep_flagged")
     rows_in = rows_out = dropped = 0
