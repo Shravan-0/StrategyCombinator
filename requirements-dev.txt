@@ -1,0 +1,6 @@
+# Development tools (the user's environment already provides pytest 9).
+pytest>=8
+
+# Optional accelerator (pure NumPy fallbacks exist):
+#   numba>=0.61
+# Installed in the project-local .venv for benchmarking on Python 3.13.

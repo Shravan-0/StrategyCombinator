@@ -1,0 +1,21 @@
+# Instrument / market model. Every assumption here is copied into experiment metadata.
+version: 1
+
+market:
+  symbol: BTCUSD
+  base_currency: BTC
+  quote_currency: USD
+  exchange: bitstamp
+  instrument_type: spot            # spot | perpetual | futures
+  allow_short: false               # spot history does NOT imply borrow availability
+  derivatives_available: false
+  tick_size: 0.01
+  lot_step: 0.00000001
+  contract_multiplier: 1.0
+  price_precision: 2
+  quantity_precision: 8
+  session_timezone: UTC
+  notes: >-
+    Bitstamp BTC/USD one-minute spot history. Short selling and leverage are
+    disabled by default and must be enabled explicitly only together with a
+    derivatives dataset that proves borrow/margin availability.

@@ -1,0 +1,40 @@
+# Distributed batch execution. Workers write immutable Parquet; one ingester writes DBs.
+version: 1
+
+workers:
+  worker_id: null                  # resolved at runtime: hostname-pid-uuid4
+  max_workers: 1
+  batch_size: 100000
+  start_index: 0
+  end_index: null                  # exclusive; null = search-space end
+  index_stride: 1                  # worker k uses indices k, k+N, ... only via explicit ranges
+
+output:
+  batch_dir: results/raw_archives
+  compression: zstd
+  row_group_size: 100000
+  atomic_write: true
+  write_checksum_file: true        # <batch>.parquet.sha256
+  overwrite_existing: false
+
+checkpointing:
+  enabled: true
+  dir: checkpoints
+  every_combinations: 2000      # bounds monthly-row memory per worker
+  resume: true
+
+retry:
+  max_attempts: 3
+  backoff_seconds: 30
+  retry_on: [INTERRUPTED, FAILED]
+
+storage:
+  raw_database: databases/raw_results.duckdb
+  evaluation_database: databases/evaluation.duckdb
+  single_writer_per_database: true
+  ingest_only_validated_batches: true
+
+safety:
+  refuse_full_run_locally: true
+  max_local_combinations: 200000
+  require_experiment_id: true

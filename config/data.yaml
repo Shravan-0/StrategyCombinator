@@ -1,0 +1,46 @@
+# Data foundation. The source under C:/MarketData is READ-ONLY and never modified.
+version: 1
+
+source:
+  path: C:/MarketData/BTCUSD/btcusd_bitstamp_1min_2012-2025.csv
+  format: csv                      # csv | parquet
+  read_only: true
+  columns: [timestamp, open, high, low, close, volume]
+  timestamp:
+    column: timestamp
+    format: epoch_seconds          # epoch_seconds | epoch_millis | epoch_micros | iso8601
+    timezone: UTC
+    assume_utc_if_naive: true
+  chunk_rows: 2000000
+
+validation:
+  require_timezone_aware: true
+  strict_monotonic: true
+  fail_on_duplicates: true
+  fail_on_out_of_order: true
+  fail_on_invalid_ohlc: true
+  fail_on_negative_volume: true
+  fail_on_nonpositive_price: true
+  max_tolerated_duplicate_rows: 0
+  max_tolerated_out_of_order_rows: 0
+  zero_volume_warn_ratio: 0.10     # warn when zero-volume candles exceed 10%
+
+missing_data:
+  # preserve: keep gaps as-is, never synthesize candles.
+  # reject:   abort any run whose coverage is below min_coverage_ratio.
+  # drop_gaps: reserved for resampling only; still never fills missing bars.
+  policy: preserve
+  expected_interval_seconds: 60
+  min_coverage_ratio: 0.99
+  aggregation_incomplete_bar: drop   # drop | keep_flagged
+  zero_volume_policy: keep           # keep | drop
+
+timeframes: ["1m", "5m", "15m", "1h", "4h"]
+
+conversion:
+  requires_approval: true            # conversion is refused until audit is approved
+  approval_marker: data_audit/APPROVED.md
+  output_dir: datasets/processed
+  parquet_compression: zstd
+  parquet_row_group_size: 1000000
+  dataset_version_scheme: sha256_prefix_rows

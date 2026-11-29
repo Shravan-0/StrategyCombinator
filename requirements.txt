@@ -1,0 +1,8 @@
+# Core runtime dependencies (available in the user's Python 3.13 environment).
+# Do not add duckdb/numba here until wheel compatibility has been verified in an
+# isolated virtualenv for the target interpreter.
+numpy>=1.26,<3
+pandas>=2.1,<4
+pyarrow>=14,<27
+PyYAML>=6,<7
+duckdb>=1.1,<3

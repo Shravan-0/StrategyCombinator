@@ -1,0 +1,119 @@
+# Declarative strategy grammar. Combinations are enumerated lazily from these
+# templates only; no indicator is blindly combined with every other indicator.
+version: sc-v1
+
+generator:
+  scheme: mixed_radix
+  batch_size: 100000
+  max_combinations: 1000000000        # hard safety ceiling, not a target
+  local_run_max_combinations: 200000  # laptop guard; cloud raises this explicitly
+  max_group_enumeration: 2000000      # cap for constraint-coupled parameter groups
+  forbid_duplicate_configs: true
+  stable_id_prefix: "SC-"
+  id_width: 9
+  order: [template, position_side, indicator_params, entry_rules, exit_rules, risk]
+
+templates:
+  - id: rsi_mean_reversion
+    family: rsi
+    indicators: [rsi]
+    entry: "cross_up(rsi, oversold_level)"
+    exit: "cross_down(rsi, overbought_level)"
+    params:
+      rsi_period: [7, 14, 21, 28]
+      oversold_level: [20, 25, 30, 35]
+      overbought_level: [65, 70, 75, 80]
+      stop_atr_multiple: [1.5, 2.0, 3.0]
+      take_profit_rr: [1.0, 1.5, 2.0, 3.0]
+
+  - id: rsi_trend_filter
+    family: multi_indicator
+    indicators: [rsi, sma]
+    entry: "cross_up(rsi, oversold_level) AND close > sma"
+    exit: "cross_down(rsi, overbought_level) OR stop_loss OR take_profit"
+    params:
+      rsi_period: [7, 14, 21]
+      sma_period: [50, 100, 200]
+      oversold_level: [20, 30]
+      overbought_level: [70, 80]
+      stop_atr_multiple: [2.0, 3.0]
+      take_profit_rr: [1.5, 2.0, 3.0]
+
+  - id: sma_crossover
+    family: moving_average
+    indicators: [sma, sma]
+    entry: "cross_up(sma_fast, sma_slow)"
+    exit: "cross_down(sma_fast, sma_slow) OR stop_loss"
+    params:
+      sma_fast: [10, 20, 50]
+      sma_slow: [50, 100, 200]
+      stop_atr_multiple: [2.0, 3.0, 4.0]
+
+  - id: ema_crossover
+    family: moving_average
+    indicators: [ema, ema]
+    entry: "cross_up(ema_fast, ema_slow)"
+    exit: "cross_down(ema_fast, ema_slow) OR stop_loss"
+    params:
+      ema_fast: [10, 20, 50]
+      ema_slow: [50, 100, 200]
+      stop_atr_multiple: [2.0, 3.0, 4.0]
+
+  - id: macd_trend
+    family: macd
+    indicators: [macd]
+    entry: "cross_up(macd_line, macd_signal)"
+    exit: "cross_down(macd_line, macd_signal) OR stop_loss OR take_profit"
+    params:
+      macd: [{fast: 12, slow: 26, signal: 9}, {fast: 8, slow: 21, signal: 5}, {fast: 5, slow: 35, signal: 5}]
+      stop_atr_multiple: [2.0, 3.0]
+      take_profit_rr: [1.5, 2.0, 3.0]
+
+  - id: bollinger_mean_reversion
+    family: bollinger
+    indicators: [bollinger]
+    entry: "cross_under(close, lower_band)"
+    exit: "cross_above(close, middle_band) OR stop_loss"
+    params:
+      bollinger: [{period: 20, std_dev: 1.5}, {period: 20, std_dev: 2.0}, {period: 50, std_dev: 2.0}]
+      stop_atr_multiple: [2.0, 3.0]
+
+  - id: bollinger_breakout
+    family: breakout
+    indicators: [bollinger]
+    entry: "cross_above(close, upper_band)"
+    exit: "cross_below(close, middle_band) OR stop_loss"
+    params:
+      bollinger: [{period: 20, std_dev: 2.0}, {period: 20, std_dev: 2.5}, {period: 50, std_dev: 2.0}]
+      stop_atr_multiple: [2.0, 3.0, 4.0]
+
+  - id: atr_channel_breakout
+    family: atr
+    indicators: [atr, sma]
+    entry: "close > sma + atr_multiple * atr"
+    exit: "close < sma OR stop_loss"
+    params:
+      atr_period: [7, 14, 21]
+      sma_period: [20, 50, 100]
+      atr_multiple: [1.0, 1.5, 2.0, 3.0]
+      stop_atr_multiple: [2.0, 3.0]
+
+  - id: trend_pullback
+    family: trend_following
+    indicators: [ema, rsi, atr]
+    entry: "close > ema AND cross_up(rsi, pullback_level)"
+    exit: "close < ema OR stop_loss OR take_profit"
+    params:
+      ema_period: [50, 100, 200]
+      rsi_period: [7, 14]
+      pullback_level: [35, 40, 45]
+      stop_atr_multiple: [2.0, 3.0]
+      take_profit_rr: [2.0, 3.0, 4.0]
+
+constraints:
+  - "sma_fast < sma_slow"
+  - "ema_fast < ema_slow"
+  - "oversold_level < overbought_level"
+  - "macd.fast < macd.slow"
+  - "stop_atr_multiple > 0"
+  - "take_profit_rr > 0"

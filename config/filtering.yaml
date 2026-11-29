@@ -1,0 +1,24 @@
+# Configurable candidate filters. Thresholds are research decisions, not universal truths.
+version: fv1
+
+mode: all_must_pass            # all_must_pass | score_threshold
+min_pass_ratio: 0.80           # used only when mode=score_threshold
+min_completed_months: 12
+min_trade_count: 30
+min_monthly_activity_ratio: 0.25
+min_total_net_return: 0.0
+min_avg_monthly_return: 0.0
+max_drawdown: 0.60
+min_profit_factor: 1.0
+min_sharpe: 0.0
+min_sortino: 0.0
+min_profitable_month_ratio: 0.50
+max_consecutive_losing_months: 6
+min_data_coverage_ratio: 0.99
+require_valid_execution: true
+require_no_nan_metrics: true
+
+ranking:
+  primary: avg_monthly_return
+  tie_breakers: [profit_factor, max_drawdown, trade_count]
+  direction: [desc, desc, asc, desc]

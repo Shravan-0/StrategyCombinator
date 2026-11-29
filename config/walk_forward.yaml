@@ -1,0 +1,28 @@
+# Rolling WFO. Dates are validated against the actual dataset before any run.
+version: 1
+
+periods:
+  discovery_start: "2015-01-01"
+  discovery_end: "2022-12-31"
+  evaluation_start: "2023-01-01"
+  evaluation_end: "2025-01-07"   # actual last bar of the current dataset
+
+windows:
+  train_months: 36
+  oos_months: 6
+  step_months: 6
+  anchored: false               # false = rolling (fixed-length train window)
+
+mode: B                          # A = candidate follow-up, B = strict fold-wise selection
+selection:
+  criterion: avg_monthly_return
+  min_trades_in_train: 10
+  top_n: 1
+  max_candidates: 5000
+  tie_breakers: [profit_factor, max_drawdown]
+
+execution:
+  monthly_boundary: UTC
+  allow_fold_overlap: false
+  reuse_frozen_config_across_oos: true
+  record_train_and_oos_separately: true

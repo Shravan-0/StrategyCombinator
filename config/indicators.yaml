@@ -1,0 +1,34 @@
+# Indicator defaults and searchable parameter grids (consumed in Phase 2).
+version: 1
+
+allowed: [rsi, sma, ema, macd, atr, bollinger]
+
+defaults:
+  rsi: {period: 14, source: close}
+  sma: {period: 20, source: close}
+  ema: {period: 20, source: close}
+  macd: {fast: 12, slow: 26, signal: 9, source: close}
+  atr: {period: 14}
+  bollinger: {period: 20, std_dev: 2.0, source: close}
+
+grids:
+  rsi_period: [7, 14, 21, 28]
+  sma_period: [10, 20, 50, 100, 200]
+  ema_period: [10, 20, 50, 100, 200]
+  macd:
+    - {fast: 12, slow: 26, signal: 9}
+    - {fast: 8, slow: 21, signal: 5}
+    - {fast: 5, slow: 35, signal: 5}
+  atr_period: [7, 14, 21]
+  bollinger:
+    - {period: 20, std_dev: 1.5}
+    - {period: 20, std_dev: 2.0}
+    - {period: 20, std_dev: 2.5}
+    - {period: 50, std_dev: 2.0}
+
+warmup:
+  min_bars_multiplier: 3        # warm-up bars = largest period * multiplier
+  drop_warmup_bars_from_trades: true
+
+future:
+  planned: [stochastic, adx, cci, roc, vwap, donchian]

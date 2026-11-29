@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Research outputs (never commit large or machine-specific artifacts)
+datasets/working/*
+datasets/processed/*
+results/raw_archives/*
+results/filtered/*
+results/monthly_performance/*
+results/walk_forward/*
+results/final_candidates/*
+databases/*.duckdb
+databases/*.duckdb.wal
+checkpoints/*
+logs/*
+data_audit/*.json
+data_audit/*.md
+backtests/*
+walk_forward/*
+
+# Keep directory structure
+!datasets/working/.gitkeep
+!datasets/processed/.gitkeep
+!results/raw_archives/.gitkeep
+!results/filtered/.gitkeep
+!results/monthly_performance/.gitkeep
+!results/walk_forward/.gitkeep
+!results/final_candidates/.gitkeep
+!checkpoints/.gitkeep
+!logs/.gitkeep
+!backtests/.gitkeep
+!walk_forward/.gitkeep
+
+# Temporary conversion artifacts
+*.tmp
+*.tmp.parquet
+
+# Local environments
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Databases
+*.duckdb
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated datasets
+*.parquet
+*.csv
+
+# Generated results
+results/*
+checkpoints/*
+logs/*
+data_audit/*
+
+# Secrets
+.env
+.env.*
+!.env.example
